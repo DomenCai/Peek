@@ -8,6 +8,8 @@ import WebKit
 final class PreviewController {
     let page: WebPage
     var onOpenFile: ((URL) -> Void)?
+    /// 文件拖到预览区时 WebKit 会发起 file:// 跳转，拦下后交给这里。
+    var onDrop: ((URL) -> Void)?
     var onError: ((String) -> Void)?
     private(set) var isReady = false
     @ObservationIgnored let resources = LocalResources()
@@ -22,6 +24,7 @@ final class PreviewController {
         configuration.urlSchemeHandlers = [URLScheme("peek-resource")!: resources, URLScheme("peek-file")!: resources]
         page = WebPage(configuration: configuration, navigationDecider: navigation)
         navigation.open = { [weak self] in self?.onOpenFile?($0) }
+        navigation.drop = { [weak self] in self?.onDrop?($0) }
     }
 
     func show(text: String, fileURL: URL) {
@@ -68,6 +71,7 @@ final class PreviewController {
 @MainActor
 private final class PreviewNavigation: WebPage.NavigationDeciding {
     var open: ((URL) -> Void)?
+    var drop: ((URL) -> Void)?
     var currentFile: URL?
 
     func decidePolicy(for action: WebPage.NavigationAction,
@@ -83,6 +87,11 @@ private final class PreviewNavigation: WebPage.NavigationDeciding {
                 open?(file)
                 return .cancel
             }
+            return .cancel
+        }
+        // 文档只经 peek-file 加载，file:// 跳转只可能来自拖入。
+        if url.isFileURL {
+            drop?(url)
             return .cancel
         }
         // 只允许 native 发起的本地文档加载，不允许文档跳转远程页面。

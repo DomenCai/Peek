@@ -8,7 +8,6 @@ final class PeekDelegate: NSObject, NSApplicationDelegate {
     private var pending: [URL] = []
     private var opening: Set<URL> = []
     private var windows: [ObjectIdentifier: Entry] = [:]
-    private var receivedTarget = false
     private var panel: NSOpenPanel?
 
     private struct Entry {
@@ -27,32 +26,22 @@ final class PeekDelegate: NSObject, NSApplicationDelegate {
         Preferences.apply(Preferences.appearance)
     }
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        DispatchQueue.main.async { [weak self] in
-            guard let self, !receivedTarget else { return }
-            chooseTarget()
-        }
-    }
-
     func application(_ application: NSApplication, open urls: [URL]) {
-        receivedTarget = true
-        panel?.cancel(nil)
         for url in urls { route(url) }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if !flag { chooseTarget() }
-        return true
+        guard !flag else { return true }
+        newWindow()
+        return false
     }
 
-    func configure(_ action: OpenWindowAction) {
-        openWindow = action
-        let queued = pending
-        pending.removeAll()
-        for url in queued { route(url) }
+    func newWindow() {
+        openWindow?(id: "workspace")
     }
 
-    func register(_ workspace: Workspace, window: NSWindow) {
+    func register(_ workspace: Workspace, window: NSWindow, openWindow: OpenWindowAction) {
+        self.openWindow = openWindow
         window.isRestorable = false
         window.backgroundColor = NSColor(name: nil) { appearance in
             appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
@@ -61,8 +50,9 @@ final class PeekDelegate: NSObject, NSApplicationDelegate {
         }
         windows[ObjectIdentifier(window)] = Entry(workspace: workspace, window: window)
         workspace.openOutsideRoot = { [weak self] in self?.route($0) }
-        opening.remove(workspace.root)
-        // 同一 Finder 事件中的多个同目录文件，在首个窗口注册后再路由。
+        if let root = workspace.root { opening.remove(root) }
+        // 启动时 Finder 送来的文件先排队，等首个（空）窗口注册后再路由，正好填进它；
+        // 同一 Finder 事件中的多个同目录文件，也在首个窗口注册后再路由。
         let queued = pending
         pending.removeAll()
         for url in queued { route(url) }
@@ -95,9 +85,14 @@ final class PeekDelegate: NSObject, NSApplicationDelegate {
             if !directory.boolValue { entry.workspace.open(target) }
             entry.window?.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
+        } else if let entry = windows.values.first(where: { $0.workspace.root == nil && $0.window != nil }) {
+            // 有空窗口就填进去，不另开窗口。
+            entry.workspace.load(target)
+            entry.window?.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
         } else if let openWindow, !opening.contains(root) {
             opening.insert(root)
-            // 根目录可以 goUp 改变，窗口身份不能绑定最初的文件 URL。
+            // 根目录可以在窗口内重新选择，窗口身份不能绑定最初的文件 URL。
             openWindow(id: "workspace", value: WorkspaceTarget(id: UUID(), url: target))
         } else {
             pending.append(target)

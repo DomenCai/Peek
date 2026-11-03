@@ -1,24 +1,23 @@
 import SwiftUI
 
-/// 侧栏：根目录名 + 上一级按钮 + 可展开文件树。
+/// 侧栏：根目录名 + 重新选择文件夹按钮 + 可展开文件树。
 struct SidebarView: View {
     let workspace: Workspace
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 6) {
-                Text(workspace.root.lastPathComponent)
+                Text(workspace.root?.lastPathComponent ?? "")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.inkPrimary)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer(minLength: 0)
-                Button("上一级", systemImage: "arrow.up") { workspace.goUp() }
+                Button("重新选择文件夹", systemImage: "folder") { chooseFolder(for: workspace) }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.plain)
                     .foregroundStyle(Theme.inkSecondary)
-                    .disabled(!workspace.canGoUp)
-                    .help("上一级目录")
+                    .help("重新选择文件夹")
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)

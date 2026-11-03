@@ -18,12 +18,9 @@ struct PeekApp: App {
     }
 
     var body: some Scene {
+        // 无值的窗口（启动、Cmd+N、点 Dock 重开）是空窗口，选目录或拖入后才有内容。
         WindowGroup(id: "workspace", for: WorkspaceTarget.self) { $target in
-            if let target {
-                WorkspaceHost(target: target.url)
-            } else {
-                LaunchHost()
-            }
+            WorkspaceHost(target: target?.url)
         }
         .defaultSize(width: 1000, height: 760)
         .windowToolbarStyle(.unified)
@@ -39,46 +36,36 @@ struct WorkspaceHost: View {
     @Environment(\.openWindow) private var openWindow
     @State private var workspace: Workspace
 
-    init(target: URL) {
+    init(target: URL?) {
         _workspace = State(initialValue: Workspace(target: target))
     }
 
     var body: some View {
         WorkspaceWindow(workspace: workspace)
             .webViewContentBackground(.hidden)
+            // 已有窗口时，Finder 打开事件交给现有窗口而不是让 SwiftUI 多建一个空窗口；真正的路由在 PeekDelegate。
+            .handlesExternalEvents(preferring: [], allowing: ["*"])
             .background(WindowRegistration { window in
-                PeekDelegate.shared.configure(openWindow)
-                PeekDelegate.shared.register(workspace, window: window)
-            })
-    }
-}
-
-private struct LaunchHost: View {
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some View {
-        Color.clear.frame(width: 1, height: 1)
-            .background(WindowRegistration { window in
-                window.orderOut(nil)
-                PeekDelegate.shared.configure(openWindow)
-                // WindowGroup 初始的空值只负责提供 openWindow 环境，不留空白阅读窗口。
-                DispatchQueue.main.async { window.close() }
+                PeekDelegate.shared.register(workspace, window: window, openWindow: openWindow)
             })
     }
 }
 
 private struct WorkspaceCommands: Commands {
     @FocusedValue(\.workspace) private var workspace
-    @AppStorage(sidebarVisibleKey) private var sidebarVisible = true
+    @FocusedBinding(\.sidebarVisible) private var sidebarVisible
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
+            Button("新建窗口") { PeekDelegate.shared.newWindow() }
+                .keyboardShortcut("n", modifiers: .command)
             Button("打开…") { PeekDelegate.shared.chooseTarget() }
                 .keyboardShortcut("o", modifiers: .command)
         }
         CommandGroup(replacing: .sidebar) {
-            Button(sidebarVisible ? "隐藏侧栏" : "显示侧栏") { sidebarVisible.toggle() }
+            Button(sidebarVisible == false ? "显示侧栏" : "隐藏侧栏") { sidebarVisible?.toggle() }
                 .keyboardShortcut("b", modifiers: .command)
+                .disabled(sidebarVisible == nil)
         }
         CommandGroup(after: .toolbar) {
             Button(workspace?.mode == .source ? "显示预览" : "显示源码") {

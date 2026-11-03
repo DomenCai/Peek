@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import PDFKit
 
-/// 一个窗口的全部状态：一个根目录 + 当前一个文件。
+/// 一个窗口的全部状态：一个根目录 + 当前一个文件。`root` 为 nil 时是还没选目录的空窗口。
 ///
 /// 契约（UI 只依赖这里的公开成员）：
 /// - `tree` 是侧栏数据，外部修改后自动刷新。
@@ -13,7 +13,7 @@ import PDFKit
 final class Workspace {
     enum Mode: Sendable { case preview, source }
 
-    private(set) var root: URL
+    private(set) var root: URL?
     private(set) var tree: [FileNode] = []
     private(set) var currentFile: URL?
     var text: String = ""
@@ -40,32 +40,43 @@ final class Workspace {
     @ObservationIgnored private var refresh: Task<Void, Never>?
     @ObservationIgnored private var closed = false
 
-    /// `target` 为文件时根取其所在目录；为目录时以它为根，有 README 先显示 README。
-    init(target: URL) {
-        let target = target.standardizedFileURL.resolvingSymlinksInPath()
-        var isDirectory: ObjCBool = false
-        FileManager.default.fileExists(atPath: target.path, isDirectory: &isDirectory)
-        root = isDirectory.boolValue ? target : target.deletingLastPathComponent()
-        preview.resources.root = root
+    init(target: URL? = nil) {
         preview.onError = { [weak self] in self?.errorMessage = $0 }
-        preview.onOpenFile = { [weak self] file in
-            guard let self else { return }
-            if TextFiles.contains(file, in: root) { open(file) }
-            else { openOutsideRoot?(file) }
-        }
-        if !isDirectory.boolValue { open(target) }
-        startWatching()
-        scanTree(selectReadme: isDirectory.boolValue)
+        preview.onOpenFile = { [weak self] in self?.open($0) }
+        preview.onDrop = { [weak self] in self?.drop($0) }
+        if let target { load(target) }
     }
 
     var isMarkdown: Bool { ["md", "markdown"].contains(currentFile?.pathExtension.lowercased() ?? "") }
-    var canGoUp: Bool { root.path != "/" }
+
+    /// 让本窗口显示 `target`：为目录时以它为根，有 README 先显示 README；为文件时根取其所在目录。
+    /// 换根时当前文件若不在新根内就关掉（先保存）。
+    func load(_ target: URL) {
+        guard !closed else { return }
+        let target = target.standardizedFileURL.resolvingSymlinksInPath()
+        let isDirectory = Self.isDirectory(target)
+        let directory = isDirectory ? target : target.deletingLastPathComponent()
+        if directory != root {
+            guard saveCurrent() else { return }
+            root = directory
+            preview.resources.root = directory
+            if let currentFile, !TextFiles.contains(currentFile, in: directory) { closeFile() }
+            startWatching(directory)
+            scanTree(directory, selectReadme: true)
+        }
+        if !isDirectory { open(target) }
+    }
+
+    /// 拖入本窗口：目录换根；文件按 `open` 规则，根外的交给其他窗口。空窗口直接载入。
+    func drop(_ target: URL) {
+        if root == nil || Self.isDirectory(target) { load(target) } else { open(target) }
+    }
 
     /// 同根内切换文件（先保存当前文件）。
     func open(_ file: URL) {
         guard !closed else { return }
         let file = file.standardizedFileURL.resolvingSymlinksInPath()
-        guard TextFiles.contains(file, in: root) else { openOutsideRoot?(file); return }
+        guard let root, TextFiles.contains(file, in: root) else { openOutsideRoot?(file); return }
         guard file != currentFile else { return }
         guard saveCurrent() else { return }
         do {
@@ -77,15 +88,6 @@ final class Workspace {
             pdfPreview = nil
             render()
         } catch { errorMessage = "无法打开 \(file.lastPathComponent)：\(error.localizedDescription)" }
-    }
-
-    /// 根目录换成上一级，当前文档及未提交编辑不变。
-    func goUp() {
-        guard canGoUp, !closed else { return }
-        root = root.deletingLastPathComponent()
-        preview.resources.root = root
-        startWatching()
-        scanTree()
     }
 
     func save() { _ = saveCurrent() }
@@ -119,7 +121,7 @@ final class Workspace {
     }
 
     func exportPDF() async {
-        guard let currentFile, !isExporting else { return }
+        guard let currentFile, let root, !isExporting else { return }
         isExporting = true
         defer { isExporting = false }
         do {
@@ -158,7 +160,7 @@ final class Workspace {
 
     private func acceptExternal(_ disk: (text: String, encoding: String.Encoding)) throws {
         if text != savedText, text != disk.text {
-            let recovery = try recoverEdits(in: currentFile?.deletingLastPathComponent() ?? root)
+            let recovery = try recoverEdits(in: currentFile!.deletingLastPathComponent())
             errorMessage = "文件被外部修改，已载入外部版本；你的编辑保存在 \(recovery.path)"
         }
         text = disk.text
@@ -176,14 +178,28 @@ final class Workspace {
         return url
     }
 
+    private func closeFile() {
+        currentFile = nil
+        mode = .preview
+        text = ""
+        savedText = ""
+        pdfPreview = nil
+    }
+
+    private static func isDirectory(_ url: URL) -> Bool {
+        var isDirectory: ObjCBool = false
+        FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory)
+        return isDirectory.boolValue
+    }
+
     func render() {
         if let currentFile { preview.show(text: text, fileURL: currentFile) }
     }
 
-    private func startWatching() {
+    private func startWatching(_ directory: URL) {
         watcher?.stop()
         do {
-            watcher = try DirectoryWatcher(root: root) { [weak self] in self?.filesChanged() }
+            watcher = try DirectoryWatcher(root: directory) { [weak self] in self?.filesChanged() }
         } catch { errorMessage = "无法监听目录：\(error.localizedDescription)" }
     }
 
@@ -192,8 +208,8 @@ final class Workspace {
         refresh = Task { [weak self] in
             do { try await Task.sleep(for: .milliseconds(180)) }
             catch { return }
-            guard let self, !closed else { return }
-            scanTree()
+            guard let self, !closed, let root else { return }
+            scanTree(root)
             guard let currentFile else { return }
             do {
                 let disk = try TextFiles.read(currentFile)
@@ -202,9 +218,8 @@ final class Workspace {
         }
     }
 
-    private func scanTree(selectReadme: Bool = false) {
+    private func scanTree(_ directory: URL, selectReadme: Bool = false) {
         scan?.cancel()
-        let directory = root
         let job = Task.detached(priority: .utility) { TextFiles.scan(directory) }
         scan = job
         Task { [weak self] in
