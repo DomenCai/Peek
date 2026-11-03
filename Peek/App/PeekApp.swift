@@ -29,6 +29,8 @@ struct PeekApp: App {
         .windowToolbarStyle(.unified)
         .commands { WorkspaceCommands() }
         .restorationBehavior(.disabled)
+
+        Settings { SettingsView() }
     }
 }
 

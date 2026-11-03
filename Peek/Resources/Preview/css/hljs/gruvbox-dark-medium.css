@@ -1,0 +1,26 @@
+/*!
+  Theme: Gruvbox dark, medium
+  Author: Dawid Kurek (dawikur@gmail.com), morhetz (https://github.com/morhetz/gruvbox)
+  License: ~ MIT (or more permissive) [via base16-schemes-source]
+  Maintainer: @highlightjs/core-team
+  Version: 2021.09.0
+*/
+/* Peek：选择器加 #write 前缀，去掉 pre code.hljs 布局规则和 background（底色沿用 topaz.css）；末行让未着色的 token 继承主题前景色，不被 .darkmode * 改成正文色。 */
+#write .hljs{color:#d5c4a1}
+#write .hljs ::selection,#write .hljs::selection{background-color:#504945;color:#d5c4a1}
+#write .hljs-comment{color:#665c54}
+#write .hljs-tag{color:#bdae93}
+#write .hljs-operator,#write .hljs-punctuation,#write .hljs-subst{color:#d5c4a1}
+#write .hljs-operator{opacity:.7}
+#write .hljs-bullet,#write .hljs-deletion,#write .hljs-name,#write .hljs-selector-tag,#write .hljs-template-variable,#write .hljs-variable{color:#fb4934}
+#write .hljs-attr,#write .hljs-link,#write .hljs-literal,#write .hljs-number,#write .hljs-symbol,#write .hljs-variable.constant_{color:#fe8019}
+#write .hljs-class .hljs-title,#write .hljs-title,#write .hljs-title.class_{color:#fabd2f}
+#write .hljs-strong{font-weight:700;color:#fabd2f}
+#write .hljs-addition,#write .hljs-code,#write .hljs-string,#write .hljs-title.class_.inherited__{color:#b8bb26}
+#write .hljs-built_in,#write .hljs-doctag,#write .hljs-keyword.hljs-atrule,#write .hljs-quote,#write .hljs-regexp{color:#8ec07c}
+#write .hljs-attribute,#write .hljs-function .hljs-title,#write .hljs-section,#write .hljs-title.function_,#write .ruby .hljs-property{color:#83a598}
+#write .diff .hljs-meta,#write .hljs-keyword,#write .hljs-template-tag,#write .hljs-type{color:#d3869b}
+#write .hljs-emphasis{color:#d3869b;font-style:italic}
+#write .hljs-meta,#write .hljs-meta .hljs-keyword,#write .hljs-meta .hljs-string{color:#d65d0e}
+#write .hljs-meta .hljs-keyword,#write .hljs-meta-keyword{font-weight:700}
+#write :where(.hljs *){color:inherit}

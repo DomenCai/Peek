@@ -1,0 +1,27 @@
+/*!
+  Theme: GitHub Dark
+  Description: Dark theme as seen on github.com
+  Author: github.com
+  Maintainer: @Hirse
+  Updated: 2021-05-15
+
+  Outdated base version: https://github.com/primer/github-syntax-dark
+  Current colors taken from GitHub's CSS
+*/
+/* Peek：选择器加 #write 前缀，去掉 pre code.hljs 布局规则和 background（底色沿用 topaz.css）；末行让未着色的 token 继承主题前景色，不被 .darkmode * 改成正文色。 */
+#write .hljs{color:#c9d1d9}
+#write .hljs-doctag,#write .hljs-keyword,#write .hljs-meta .hljs-keyword,#write .hljs-template-tag,#write .hljs-template-variable,#write .hljs-type,#write .hljs-variable.language_{color:#ff7b72}
+#write .hljs-title,#write .hljs-title.class_,#write .hljs-title.class_.inherited__,#write .hljs-title.function_{color:#d2a8ff}
+#write .hljs-attr,#write .hljs-attribute,#write .hljs-literal,#write .hljs-meta,#write .hljs-number,#write .hljs-operator,#write .hljs-selector-attr,#write .hljs-selector-class,#write .hljs-selector-id,#write .hljs-variable{color:#79c0ff}
+#write .hljs-meta .hljs-string,#write .hljs-regexp,#write .hljs-string{color:#a5d6ff}
+#write .hljs-built_in,#write .hljs-symbol{color:#ffa657}
+#write .hljs-code,#write .hljs-comment,#write .hljs-formula{color:#8b949e}
+#write .hljs-name,#write .hljs-quote,#write .hljs-selector-pseudo,#write .hljs-selector-tag{color:#7ee787}
+#write .hljs-subst{color:#c9d1d9}
+#write .hljs-section{color:#1f6feb;font-weight:700}
+#write .hljs-bullet{color:#f2cc60}
+#write .hljs-emphasis{color:#c9d1d9;font-style:italic}
+#write .hljs-strong{color:#c9d1d9;font-weight:700}
+#write .hljs-addition{color:#aff5b4;background-color:#033a16}
+#write .hljs-deletion{color:#ffdcd7;background-color:#67060c}
+#write :where(.hljs *){color:inherit}

@@ -10,8 +10,19 @@ actor MarkdownRenderer {
     func document(text: String, fileURL: URL, printing: Bool = false) throws -> String {
         let markdown = ["md", "markdown"].contains(fileURL.pathExtension.lowercased())
         let body = markdown ? try render(text) : "<pre class=\"plain-text\">\(Self.escape(text))</pre>"
-        let styles = ["theme-light", "theme-dark", "typography", "base", "katex.min", "peek"]
-            .map { "<link rel=\"stylesheet\" href=\"peek-resource://bundle/Preview/css/\($0).css\">" }.joined()
+        // Blue Topaz、高亮主题和字体设置只作用于屏幕预览，PDF 保持 Kami 样式和默认三色高亮。
+        let link = { (name: String, media: String) in
+            "<link rel=\"stylesheet\" href=\"peek-resource://bundle/Preview/css/\(name).css\" media=\"\(media)\">"
+        }
+        var links = (["theme-light", "theme-dark", "typography", "base", "katex.min", "peek"] + (printing ? [] : ["topaz"]))
+            .map { link($0, "all") }.joined()
+        if !printing, let theme = Preferences.codeTheme.styles {
+            // 外观切换时 WebKit 按 media 自动换用另一份，不用重新渲染。
+            links += link("hljs/\(theme.light)", "(prefers-color-scheme: light)") + link("hljs/\(theme.dark)", "(prefers-color-scheme: dark)")
+        } else {
+            links += link("hljs/peek", "all")
+        }
+        if !printing { links += Preferences.fontStyle() }
         let scripts = ["highlight.min", "katex.min", "auto-render.min", "peek"]
             .map { "<script defer src=\"peek-resource://bundle/Preview/js/\($0).js\"></script>" }.joined()
         let printStyle = printing ? "<link rel=\"stylesheet\" href=\"peek-resource://bundle/Print/long-doc.css\">" : ""
@@ -21,7 +32,7 @@ actor MarkdownRenderer {
         <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src peek-file: data: https: http:;
         style-src peek-resource: 'unsafe-inline'; script-src peek-resource:; font-src peek-resource: data:;
         base-uri peek-file:; form-action 'none'">
-        <title>\(Self.escape(fileURL.lastPathComponent))</title>\(styles)\(printStyle)\(scripts)
+        <title>\(Self.escape(fileURL.lastPathComponent))</title>\(links)\(printStyle)\(scripts)
         </head><body data-markdown="\(markdown)" data-print="\(printing)"><main id="write" class="heti markdown-body">\(body)</main></body></html>
         """
     }

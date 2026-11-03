@@ -1,0 +1,140 @@
+/* Blue Topaz（Obsidian 主题默认配置）的元素样式，叠在 MiaoYan 排版之上，保留暖纸底色。
+   只用于屏幕预览，PDF 仍用 Kami long-doc。规则以 #write 开头，压过 `.darkmode *` 和
+   `.darkmode .heti blockquote *` 这类强制着色。 */
+
+:root {
+  --topaz: #2F93E4;
+  --link-color: var(--topaz);
+  --code-bg: #e6e6e671;
+  --diagram-bg: #e6e6e671;
+  --topaz-inline-code: #e95d00;
+  --topaz-inline-code-bg: #cccccc62;
+  --topaz-quote-bg: #d5d5d52c;
+  --topaz-strong: #000000;
+  --topaz-em: #099d4e;
+  --topaz-strong-em-1: #1048ff;
+  --topaz-strong-em-2: #14c8ff;
+  --topaz-selection: #a9d1c859;
+  --topaz-h1: hsl(216, 88%, 26%);
+  --topaz-h2: hsl(212, 100%, 33%);
+  --topaz-h3: hsl(210, 86%, 39%);
+  --topaz-h4: hsl(208, 58%, 49%);
+  --topaz-h5: hsl(209, 70%, 62%);
+  --topaz-h6: hsl(209, 65%, 72%);
+}
+
+.darkmode {
+  --topaz: #2D82CD;
+  --link-color: var(--topaz);
+  --code-bg: #1111118c;
+  --diagram-bg: #1111118c;
+  --topaz-inline-code: #d58000;
+  --topaz-inline-code-bg: #4c4c4cb0;
+  --topaz-quote-bg: #9191911c;
+  --topaz-strong: #e7e7e7;
+  --topaz-em: #a4ca8e;
+  --topaz-strong-em-1: #43d3ff;
+  --topaz-strong-em-2: #baaaff;
+  --topaz-selection: #3b767160;
+  /* 暗色下标题是彩虹色阶 */
+  --topaz-h1: hsl(78, 62%, 47%);
+  --topaz-h2: hsl(118, 42%, 49%);
+  --topaz-h3: hsl(180, 53%, 48%);
+  --topaz-h4: hsl(216, 69%, 68%);
+  --topaz-h5: hsl(258, 79%, 77%);
+  --topaz-h6: hsl(290, 85%, 81%);
+}
+
+::selection {
+  background: var(--topaz-selection);
+}
+
+/* 标题 */
+#write h1 { font-size: 1.5625em; color: var(--topaz-h1); }
+#write h2 { font-size: 1.4375em; color: var(--topaz-h2); }
+#write h3 { font-size: 1.3125em; color: var(--topaz-h3); }
+#write h4 { font-size: 1.1875em; color: var(--topaz-h4); }
+#write h5 { font-size: 1.0625em; color: var(--topaz-h5); }
+#write h6 { font-size: 1em; color: var(--topaz-h6); }
+
+/* 引用块：主色粗左边 + 浅灰底，正文不再置灰 */
+#write blockquote {
+  width: auto;
+  margin-inline: 2.5%;
+  padding: 0.5em 0.5em 0.5em 0.8em;
+  border-left: 5px solid var(--topaz);
+  border-radius: 5px;
+  background: var(--topaz-quote-bg);
+  line-height: 1.74;
+}
+
+#write blockquote::before {
+  content: none;
+}
+
+#write blockquote,
+#write blockquote * {
+  color: var(--text-color);
+}
+
+/* 强调（放在引用块之后，引用块里也保持强调色） */
+#write strong,
+#write b {
+  color: var(--topaz-strong);
+}
+
+#write em {
+  color: var(--topaz-em);
+  font-style: italic;
+  font-weight: normal;
+}
+
+#write em > strong,
+#write strong > em {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(120deg, var(--topaz-strong-em-1) 0%, var(--topaz-strong-em-2) 80%);
+  font-weight: bold;
+}
+
+#write a {
+  color: var(--link-color);
+}
+
+/* 行内代码：橙色加粗等宽；代码块只换底色 */
+#write :not(pre) > code {
+  margin-inline: 0.15em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--topaz-inline-code-bg);
+  color: var(--topaz-inline-code);
+  font-family: var(--code-text-font);
+  font-size: 0.825em;
+  font-weight: bold;
+}
+
+#write pre {
+  background: var(--code-bg);
+}
+
+/* 底色是半透明的，内层 code 不能再叠一层；!important 对应 base.css 里暗色 hljs 的 !important */
+#write pre code {
+  background: transparent !important;
+}
+
+/* 表格：主色淡底表头，主色 20% 细线 */
+#write th,
+#write td {
+  border-color: hsla(207, 77%, 54%, 0.2);
+  background: transparent;
+}
+
+#write th {
+  background: hsla(207, 77%, 54%, 0.1);
+  font-weight: bold;
+}
+
+#write table {
+  border-color: hsla(207, 77%, 54%, 0.2);
+}

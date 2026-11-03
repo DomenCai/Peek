@@ -176,7 +176,7 @@ final class Workspace {
         return url
     }
 
-    private func render() {
+    func render() {
         if let currentFile { preview.show(text: text, fileURL: currentFile) }
     }
 

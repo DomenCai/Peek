@@ -63,7 +63,7 @@ private struct NodeRow: View {
             .padding(.leading, CGFloat(depth) * 12 + 6)
             .padding(.vertical, 4)
             .padding(.trailing, 6)
-            .background(selected ? Theme.sand : .clear, in: .rect(cornerRadius: 6))
+            .background(selected ? Theme.brand.opacity(0.15) : .clear, in: .rect(cornerRadius: 6))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -24,6 +24,7 @@ final class PeekDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSWindow.allowsAutomaticWindowTabbing = false
+        Preferences.apply(Preferences.appearance)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {

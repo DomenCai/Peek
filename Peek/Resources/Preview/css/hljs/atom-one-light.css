@@ -1,0 +1,15 @@
+
+/* Peek：选择器加 #write 前缀，去掉 pre code.hljs 布局规则和 background（底色沿用 topaz.css）；末行让未着色的 token 继承主题前景色，不被 .darkmode * 改成正文色。 */
+#write .hljs{color:#383a42}
+#write .hljs-comment,#write .hljs-quote{color:#a0a1a7;font-style:italic}
+#write .hljs-doctag,#write .hljs-formula,#write .hljs-keyword{color:#a626a4}
+#write .hljs-deletion,#write .hljs-name,#write .hljs-section,#write .hljs-selector-tag,#write .hljs-subst{color:#e45649}
+#write .hljs-literal{color:#0184bb}
+#write .hljs-addition,#write .hljs-attribute,#write .hljs-meta .hljs-string,#write .hljs-regexp,#write .hljs-string{color:#50a14f}
+#write .hljs-attr,#write .hljs-number,#write .hljs-selector-attr,#write .hljs-selector-class,#write .hljs-selector-pseudo,#write .hljs-template-variable,#write .hljs-type,#write .hljs-variable{color:#986801}
+#write .hljs-bullet,#write .hljs-link,#write .hljs-meta,#write .hljs-selector-id,#write .hljs-symbol,#write .hljs-title{color:#4078f2}
+#write .hljs-built_in,#write .hljs-class .hljs-title,#write .hljs-title.class_{color:#c18401}
+#write .hljs-emphasis{font-style:italic}
+#write .hljs-strong{font-weight:700}
+#write .hljs-link{text-decoration:underline}
+#write :where(.hljs *){color:inherit}

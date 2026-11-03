@@ -6,6 +6,10 @@ struct WorkspaceWindow: View {
     @Bindable var workspace: Workspace
     @AppStorage(sidebarVisibleKey) private var sidebarVisible = true
     @State private var sidebarWidth: CGFloat = 220
+    @AppStorage(Preferences.textFontKey) private var textFont = ""
+    @AppStorage(Preferences.codeFontKey) private var codeFont = ""
+    @AppStorage(Preferences.textSizeKey) private var textSize = Preferences.defaultTextSize
+    @AppStorage(Preferences.codeThemeKey) private var codeTheme = Preferences.CodeTheme.peek
 
     var body: some View {
         HStack(spacing: 0) {
@@ -22,6 +26,11 @@ struct WorkspaceWindow: View {
         .navigationTitle(workspace.currentFile?.lastPathComponent ?? workspace.root.lastPathComponent)
         .focusedSceneValue(\.workspace, workspace)
         .onDisappear { workspace.close() }
+        // 字体、字号和高亮主题写在渲染出的 HTML 里，改了设置就重新渲染当前文件。
+        .onChange(of: textFont) { workspace.render() }
+        .onChange(of: codeFont) { workspace.render() }
+        .onChange(of: textSize) { workspace.render() }
+        .onChange(of: codeTheme) { workspace.render() }
         .sheet(isPresented: Binding(
             get: { workspace.pdfPreview != nil },
             set: { if !$0 { workspace.pdfPreview = nil } }
@@ -67,6 +76,8 @@ private struct SidebarDivider: View {
 
 private struct ContentArea: View {
     @Bindable var workspace: Workspace
+    @AppStorage(Preferences.codeFontKey) private var codeFont = ""
+    @AppStorage(Preferences.textSizeKey) private var textSize = Preferences.defaultTextSize
 
     var body: some View {
         Group {
@@ -79,7 +90,9 @@ private struct ContentArea: View {
                 WebView(workspace.preview.page)
             } else {
                 TextEditor(text: $workspace.text)
-                    .font(.system(size: 13, design: .monospaced))
+                    .font(codeFont.isEmpty
+                        ? .system(size: Preferences.sourceSize(textSize), design: .monospaced)
+                        : .custom(codeFont, size: Preferences.sourceSize(textSize)))
                     .foregroundStyle(Theme.inkPrimary)
                     .scrollContentBackground(.hidden)
                     .padding(.horizontal, 12)
