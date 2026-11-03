@@ -3,6 +3,14 @@
 html, body { background: #FDFCF9; }
 @media (prefers-color-scheme: dark) { html, body { background: #202020; } }
 #write { padding-top: 20px; }
+/* 自定义滚动条：系统浮层滚动条会盖住代码最后一行，自定义后占独立轨道；细、半透明，悬停时加深。 */
+::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  border: 2.5px solid transparent; border-radius: 5px; background-clip: padding-box;
+  background-color: color-mix(in srgb, var(--text-color) 18%, transparent);
+}
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text-color) 36%, transparent); }
 /* 代码默认不折行，在代码块内横向滚动；设置里打开换行后只在空白处折行（.word 由 peek.js 包出）。PDF 不带 data-code-wrap，保持原样。 */
 body[data-code-wrap] #write pre { overflow-x: auto; }
 body[data-code-wrap=false] #write pre code { white-space: pre; }
