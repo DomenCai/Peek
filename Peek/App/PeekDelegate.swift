@@ -45,7 +45,7 @@ final class PeekDelegate: NSObject, NSApplicationDelegate {
         window.isRestorable = false
         window.backgroundColor = NSColor(name: nil) { appearance in
             appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-                ? NSColor(red: 30/255, green: 29/255, blue: 27/255, alpha: 1)
+                ? NSColor(red: 32/255, green: 32/255, blue: 32/255, alpha: 1)
                 : NSColor(red: 253/255, green: 252/255, blue: 249/255, alpha: 1)
         }
         windows[ObjectIdentifier(window)] = Entry(workspace: workspace, window: window)

@@ -1,13 +1,14 @@
 import AppKit
 import SwiftUI
 
-/// 设置窗口（Cmd+,）：外观、预览字体、字号和代码高亮。
+/// 设置窗口（Cmd+,）：外观、预览字体、字号、代码高亮和代码换行。
 struct SettingsView: View {
     @AppStorage(Preferences.appearanceKey) private var appearance = Preferences.Appearance.system
     @AppStorage(Preferences.textFontKey) private var textFont = ""
     @AppStorage(Preferences.codeFontKey) private var codeFont = ""
     @AppStorage(Preferences.textSizeKey) private var textSize = Preferences.defaultTextSize
     @AppStorage(Preferences.codeThemeKey) private var codeTheme = Preferences.CodeTheme.peek
+    @AppStorage(Preferences.codeWrapKey) private var codeWrap = false
 
     private let families = NSFontManager.shared.availableFontFamilies
     private let monospacedFamilies = Set(
@@ -34,6 +35,7 @@ struct SettingsView: View {
             Picker("代码高亮", selection: $codeTheme) {
                 ForEach(Preferences.CodeTheme.allCases, id: \.self) { Text($0.title).tag($0) }
             }
+            Toggle("代码在空白处自动换行", isOn: $codeWrap)
         }
         .formStyle(.grouped)
         .frame(width: 440)

@@ -9,7 +9,7 @@ actor MarkdownRenderer {
 
     func document(text: String, fileURL: URL, printing: Bool = false) throws -> String {
         let markdown = ["md", "markdown"].contains(fileURL.pathExtension.lowercased())
-        let body = markdown ? try render(text) : "<pre class=\"plain-text\">\(Self.escape(text))</pre>"
+        let body = markdown ? try render(text) : Self.codeFile(text, fileURL: fileURL)
         // Blue Topaz、高亮主题和字体设置只作用于屏幕预览，PDF 保持 Kami 样式和默认三色高亮。
         let link = { (name: String, media: String) in
             "<link rel=\"stylesheet\" href=\"peek-resource://bundle/Preview/css/\(name).css\" media=\"\(media)\">"
@@ -26,6 +26,8 @@ actor MarkdownRenderer {
         let scripts = ["highlight.min", "katex.min", "auto-render.min", "peek"]
             .map { "<script defer src=\"peek-resource://bundle/Preview/js/\($0).js\"></script>" }.joined()
         let printStyle = printing ? "<link rel=\"stylesheet\" href=\"peek-resource://bundle/Print/long-doc.css\">" : ""
+        // 代码换行设置只作用于屏幕预览，PDF 不带这个属性，保持原来的折行方式。
+        let codeWrap = printing ? "" : " data-code-wrap=\"\(Preferences.codeWrap)\""
         return """
         <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,8 +35,16 @@ actor MarkdownRenderer {
         style-src peek-resource: 'unsafe-inline'; script-src peek-resource:; font-src peek-resource: data:;
         base-uri peek-file:; form-action 'none'">
         <title>\(Self.escape(fileURL.lastPathComponent))</title>\(links)\(printStyle)\(scripts)
-        </head><body data-markdown="\(markdown)" data-print="\(printing)"><main id="write" class="heti markdown-body">\(body)</main></body></html>
+        </head><body data-markdown="\(markdown)" data-print="\(printing)"\(codeWrap)><main id="write" class="heti markdown-body">\(body)</main></body></html>
         """
+    }
+
+    /// 代码文件按扩展名（没有扩展名时用文件名，如 Makefile）交给 highlight.js，行号由 peek.js 生成。
+    private static func codeFile(_ text: String, fileURL: URL) -> String {
+        let name = fileURL.pathExtension.isEmpty ? fileURL.lastPathComponent : fileURL.pathExtension
+        let language = name.lowercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
+        let source = escape(text.replacingOccurrences(of: "\r\n", with: "\n"))
+        return "<pre class=\"code-file\"><code class=\"language-\(language)\">\(source)</code></pre>"
     }
 
     private func render(_ text: String) throws -> String {

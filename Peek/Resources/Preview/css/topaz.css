@@ -26,8 +26,8 @@
 .darkmode {
   --topaz: #2D82CD;
   --link-color: var(--topaz);
-  --code-bg: #1111118c;
-  --diagram-bg: #1111118c;
+  --code-bg: #181818;
+  --diagram-bg: #181818;
   --topaz-inline-code: #d58000;
   --topaz-inline-code-bg: #4c4c4cb0;
   --topaz-quote-bg: #9191911c;

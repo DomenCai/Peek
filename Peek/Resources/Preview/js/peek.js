@@ -1,6 +1,7 @@
 /* Peek 的屏幕预览与打印共用渲染完成信号。 */
 const printing = document.body.dataset.print === 'true';
 const markdown = document.body.dataset.markdown === 'true';
+const codeWrap = document.body.dataset.codeWrap === 'true';
 const appearance = matchMedia('(prefers-color-scheme: dark)');
 const diagrams = [];
 function theme() {
@@ -32,8 +33,54 @@ async function renderDiagrams() {
   }
 }
 
+// 代码文件：整份高亮后按行拆开，跨行的 span 在行尾闭合、下一行重新打开；行号用 CSS 计数器，复制时不带。
+function renderCodeFile() {
+  const code = document.querySelector('pre.code-file code');
+  const language = code.className.slice('language-'.length);
+  const html = hljs.getLanguage(language)
+    ? hljs.highlight(code.textContent.replace(/\n$/, ''), {language, ignoreIllegals: true}).value
+    : code.innerHTML.replace(/\n$/, '');
+  const lines = [];
+  const open = [];
+  let line = '';
+  for (const token of html.split(/(<span[^>]*>|<\/span>|\n)/)) {
+    if (token === '\n') {
+      lines.push(line + '</span>'.repeat(open.length));
+      line = open.join('');
+      continue;
+    }
+    if (token.startsWith('<span')) open.push(token);
+    else if (token === '</span>') open.pop();
+    line += token;
+  }
+  lines.push(line);
+  code.classList.add('hljs');
+  code.style.setProperty('--gutter', `${String(lines.length).length}ch`);
+  code.innerHTML = lines.map(line => `<span class="line"><span>${line}</span></span>`).join('');
+}
+
+// 开启代码换行时只在空白处折行：每段非空白文字包成不折行的 span。
+function keepWords(code) {
+  const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    node.replaceWith(...node.data.split(/(\s+)/).filter(Boolean).map(part => {
+      if (/^\s/.test(part)) return part;
+      const word = document.createElement('span');
+      word.className = 'word';
+      word.textContent = part;
+      return word;
+    }));
+  }
+}
+
 window.peekReady = (async () => {
-  if (!markdown) return true;
+  if (!markdown) {
+    renderCodeFile();
+    if (codeWrap) keepWords(document.querySelector('pre.code-file code'));
+    return true;
+  }
   for (const quote of document.querySelectorAll('blockquote')) {
     const paragraph = quote.firstElementChild;
     const first = paragraph?.firstChild;
@@ -69,6 +116,7 @@ window.peekReady = (async () => {
       hljs.highlightElement(code);
     }
   }
+  if (codeWrap) document.querySelectorAll('pre code').forEach(keepWords);
   renderMathInElement(document.getElementById('write'), {
     delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}],
     throwOnError: false, trust: false

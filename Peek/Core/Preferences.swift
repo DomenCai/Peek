@@ -12,6 +12,8 @@ enum Preferences {
     /// 源码视图比预览小 2pt，默认 13pt。
     static func sourceSize(_ textSize: Double) -> Double { textSize - 2 }
     static let codeThemeKey = "peek.codeTheme"
+    /// 代码默认不折行、在代码块内横向滚动；打开后只在空白处折行。
+    static let codeWrapKey = "peek.codeWrap"
 
     enum Appearance: String {
         case system, light, dark
@@ -44,6 +46,8 @@ enum Preferences {
     static var codeTheme: CodeTheme {
         CodeTheme(rawValue: UserDefaults.standard.string(forKey: codeThemeKey) ?? "") ?? .peek
     }
+
+    static var codeWrap: Bool { UserDefaults.standard.bool(forKey: codeWrapKey) }
 
     static var appearance: Appearance {
         Appearance(rawValue: UserDefaults.standard.string(forKey: appearanceKey) ?? "") ?? .system

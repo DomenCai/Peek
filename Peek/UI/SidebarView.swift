@@ -31,7 +31,7 @@ struct SidebarView: View {
                 .padding(.horizontal, 6)
             }
         }
-        .background(Theme.paper)
+        .background(Theme.sidebar)
     }
 }
 

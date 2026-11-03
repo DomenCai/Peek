@@ -11,6 +11,7 @@ struct WorkspaceWindow: View {
     @AppStorage(Preferences.codeFontKey) private var codeFont = ""
     @AppStorage(Preferences.textSizeKey) private var textSize = Preferences.defaultTextSize
     @AppStorage(Preferences.codeThemeKey) private var codeTheme = Preferences.CodeTheme.peek
+    @AppStorage(Preferences.codeWrapKey) private var codeWrap = false
 
     var body: some View {
         droppable
@@ -20,11 +21,12 @@ struct WorkspaceWindow: View {
             .focusedSceneValue(\.workspace, workspace)
             .focusedSceneValue(\.sidebarVisible, $sidebarVisible)
             .onChange(of: sidebarVisible) { UserDefaults.standard.set(sidebarVisible, forKey: sidebarVisibleKey) }
-            // 字体、字号和高亮主题写在渲染出的 HTML 里，改了设置就重新渲染当前文件。
+            // 字体、字号、高亮主题和代码换行写在渲染出的 HTML 里，改了设置就重新渲染当前文件。
             .onChange(of: textFont) { workspace.render() }
             .onChange(of: codeFont) { workspace.render() }
             .onChange(of: textSize) { workspace.render() }
             .onChange(of: codeTheme) { workspace.render() }
+            .onChange(of: codeWrap) { workspace.render() }
             .sheet(isPresented: Binding(
                 get: { workspace.pdfPreview != nil },
                 set: { if !$0 { workspace.pdfPreview = nil } }
