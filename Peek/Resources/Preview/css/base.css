@@ -1,0 +1,473 @@
+/**
+ * Base Styles (Theme-independent)
+ */
+
+/* ==================== Base Layout ==================== */
+html {
+  font-size: 15px;
+  font-display: block;
+  color: var(--text-color);
+  background: var(--bg-color);
+  font-family: var(--text-font);
+  -webkit-font-smoothing: subpixel-antialiased;
+  overscroll-behavior: none;
+  overflow-x: hidden;
+}
+
+body {
+  padding: 0;
+  margin: 0;
+  background: var(--bg-color);
+  font-family: var(--text-font);
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  object-fit: cover;
+  color-rendering: optimizeQuality;
+  image-rendering: -webkit-optimize-contrast;
+  -webkit-color-correction: default;
+  /* iPhone photos carry an HDR gain map that WebKit tone-boosts by
+     default, making them glow against the page. Clamp to SDR; older
+     WebKit ignores the property. */
+  dynamic-range-limit: standard;
+}
+
+/* ==================== Typography ==================== */
+.heti {
+  font-family: var(--text-font);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.markdown-body {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+a {
+  color: var(--link-color);
+}
+
+/* ==================== Code Styles ==================== */
+/* The code font belongs to code blocks only. Inline code and anything quoted
+   stay in the surrounding text face, where a second face mid-line reads as a
+   mistake rather than as code. */
+.heti p > code,
+.heti li > code,
+code {
+  font-family: inherit;
+  background-color: var(--code-bg);
+  padding: 2px 6px;
+  border-radius: var(--border-radius-sm);
+}
+
+pre {
+  font-family: var(--code-text-font);
+  background-color: var(--code-bg);
+  padding: 16px;
+  border-radius: var(--border-radius);
+  max-width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+pre code {
+  font-family: var(--code-text-font);
+  background-color: var(--code-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.heti blockquote pre,
+.heti blockquote pre code {
+  font-family: inherit;
+}
+
+/* ==================== Tables ==================== */
+/* Tables keep their own layout box so print, borders and cell backgrounds all
+   behave; the scroll lives on a wrapper that app.js puts around each table.
+   `min-width: 100%` makes an ordinary table span the column as it always did,
+   while a table with content that cannot shrink (a formula, a long token) grows
+   past the wrapper and the wrapper scrolls. `table-layout: fixed` is gone: it
+   forced equal columns, and combined with `overflow-x: hidden` on #write it put
+   the overflow permanently out of reach (#560). */
+.heti table {
+  border-color: var(--border-color);
+  color: var(--text-color);
+  min-width: 100%;
+  box-sizing: border-box;
+}
+
+/* The block margins move from the table to the wrapper. `overflow-x` makes the
+   wrapper a block formatting context, so a margin left on the table can no
+   longer collapse with the paragraph next to it: keeping them there adds 36px
+   around every table, and puts the first/last-child margin resets on the wrapper
+   instead of on the table they were written for. */
+.heti .table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  margin-block-start: 0.8em;
+  margin-block-end: 1.6em;
+}
+
+.heti .table-scroll > table {
+  margin-block-start: 0;
+  margin-block-end: 0;
+}
+
+/* `overflow-wrap` alone handles run-away tokens; `anywhere` and its
+   `word-break: break-word` companion also drove min-content down to a single
+   character, which let auto layout squeeze any table into the column and broke
+   words mid-token: a six-column parameter table came out as `windowsToolchai /
+   n`, `boole / an`, `mac / OS`. mobile-reader.css already made this call. */
+.heti th,
+.heti td {
+  border-color: var(--border-color);
+  color: var(--text-color);
+  overflow-wrap: break-word;
+}
+
+/* ==================== Blockquote ==================== */
+.heti blockquote ol,
+.heti blockquote ul {
+  margin-block-end: 0.4em !important;
+}
+
+.heti blockquote ol,
+.heti blockquote ul,
+.heti blockquote li {
+  line-height: 1.74 !important;
+}
+
+/* Images cut by the top edge while scrolling keep their rounded corners:
+   two paper-coloured corner pieces sit on the top corners of the image
+   crossing that edge (MiaoYanCommon.setupScrollCorners sets the position
+   and --corner-radius from the image itself). */
+.scroll-corners {
+  --corner-radius: var(--border-radius-lg);
+  position: fixed;
+  top: 0;
+  height: var(--corner-radius);
+  pointer-events: none;
+  z-index: 5;
+  display: none;
+}
+
+.scroll-corners.visible {
+  display: block;
+}
+
+.scroll-corners::before,
+.scroll-corners::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: var(--corner-radius);
+  height: var(--corner-radius);
+}
+
+.scroll-corners::before {
+  left: 0;
+  background: radial-gradient(circle at 100% 100%, transparent calc(var(--corner-radius) - 0.5px), var(--bg-color) var(--corner-radius));
+}
+
+.scroll-corners::after {
+  right: 0;
+  background: radial-gradient(circle at 0 100%, transparent calc(var(--corner-radius) - 0.5px), var(--bg-color) var(--corner-radius));
+}
+
+@media print {
+  .scroll-corners {
+    display: none !important;
+  }
+}
+
+/* ==================== HR ==================== */
+.heti hr {
+  background-color: var(--border-color);
+}
+
+/* ==================== Form Elements ==================== */
+input[type='checkbox'] {
+  border: 1px solid var(--border-color);
+}
+
+/* ==================== Code Line Numbers ==================== */
+pre code,
+.heti pre code {
+  background-color: transparent;
+}
+
+pre .hljs-ln,
+.heti pre .hljs-ln {
+  border: none;
+  width: 100%;
+}
+
+pre .hljs-ln td,
+.heti pre .hljs-ln td {
+  border: none;
+  background: transparent !important;
+  padding: 0;
+}
+
+pre .hljs-ln tr,
+.heti pre .hljs-ln tr,
+pre .hljs-ln-line,
+.heti pre .hljs-ln-line {
+  background: transparent !important;
+}
+
+pre .hljs-ln-numbers,
+.heti pre .hljs-ln-numbers {
+  user-select: none;
+  color: var(--border-color);
+  opacity: 0.7;
+  padding: 0 12px 0 0;
+  text-align: right;
+}
+
+pre .hljs-ln-code,
+.heti pre .hljs-ln-code {
+  padding-left: 12px;
+}
+
+pre code,
+.heti pre code,
+pre code.hljs {
+  display: block;
+  background: transparent !important;
+  color: var(--text-color);
+}
+
+pre table.hljs-ln,
+.heti pre table.hljs-ln {
+  width: 100%;
+  border: none;
+  margin: 0;
+  background: transparent;
+}
+
+/* ==================== Syntax Highlighting ==================== */
+/* Three roles, the editor's: plain text and strings in the code gold,
+   keywords, types, numbers and titles in purple, comments in the markup grey
+   (maintainer's picks, 2026-10-25). `pre` keeps them above `.darkmode *`. */
+pre code.hljs,
+.heti pre code.hljs {
+  color: var(--hljs-base);
+}
+
+.darkmode pre code.hljs {
+  background: var(--code-bg) !important;
+}
+
+pre .hljs-comment,
+pre .hljs-quote {
+  color: var(--hljs-comment);
+}
+
+pre .hljs-keyword,
+pre .hljs-built_in,
+pre .hljs-type,
+pre .hljs-literal,
+pre .hljs-number,
+pre .hljs-title,
+pre .hljs-section,
+pre .hljs-name,
+pre .hljs-tag,
+pre .hljs-selector-tag,
+pre .hljs-selector-id,
+pre .hljs-selector-class,
+pre .hljs-selector-attr,
+pre .hljs-selector-pseudo,
+pre .hljs-attr,
+pre .hljs-attribute,
+pre .hljs-variable,
+pre .hljs-template-variable,
+pre .hljs-symbol,
+pre .hljs-bullet,
+pre .hljs-meta,
+pre .hljs-doctag,
+pre .hljs-deletion,
+pre .hljs-link {
+  color: var(--hljs-keyword);
+}
+
+pre .hljs-string,
+pre .hljs-regexp,
+pre .hljs-addition,
+pre .hljs-subst,
+pre .hljs-template-tag,
+pre .hljs-meta .hljs-string {
+  color: var(--hljs-base);
+}
+
+pre .hljs-emphasis {
+  font-style: italic;
+}
+
+pre .hljs-strong {
+  font-weight: 700;
+}
+
+pre .hljs-link {
+  text-decoration: underline;
+}
+
+/* ==================== Emoji Support ==================== */
+span.emoji {
+  display: -moz-inline-box;
+  -moz-box-orient: vertical;
+  display: inline-block;
+  vertical-align: baseline;
+  width: 1em;
+  height: 1em;
+  background-size: contain;
+  background-repeat: no-repeat;
+  text-indent: -9999px;
+  background-position: 50% 50%;
+}
+
+span.emoji-sizer {
+  line-height: 0.81em;
+  font-size: 1em;
+  margin: -2px 0;
+}
+
+span.emoji-outer {
+  display: -moz-inline-box;
+  display: inline-block;
+  height: 1em;
+  width: 1em;
+}
+
+span.emoji-inner {
+  display: -moz-inline-box;
+  display: inline-block;
+  text-indent: -9999px;
+  width: 100%;
+  height: 100%;
+  vertical-align: baseline;
+}
+
+img.emoji {
+  width: 1em;
+  height: 1em;
+}
+
+/* ==================== Images ==================== */
+
+#write>img,
+#write>p>img,
+#write>table>img {
+  cursor: zoom-in;
+}
+
+img.border {
+  border-width: 36px;
+  border-style: solid;
+  border-image-source: url(https://gw.alipayobjects.com/zos/k/y1/lpOIMY.png);
+  border-image-slice: 30;
+  border-image-repeat: stretch;
+  border-radius: var(--border-radius-lg);
+  clip-path: inset(0 round 6px);
+}
+
+.markdown-body img,
+.markdown-body video {
+  border-radius: var(--border-radius-lg);
+}
+
+/* ==================== Media Queries ==================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-color: #1E1D1B;
+    --text-color: #E7E9EA;
+    --link-color: #1D9BF0;
+    --border-color: #3A3936;
+    --code-bg: #282724;
+    --diagram-bg: #282724;
+  }
+
+  html {
+    color: var(--text-color);
+  }
+
+  body {
+    background: var(--bg-color);
+  }
+
+  .heti hr {
+    background-color: var(--border-color);
+  }
+
+  .heti pre,
+  .mermaid-image-container,
+  .markmap-image-container,
+  .plantuml-image-container,
+  pre:has(.language-mermaid) {
+    background-color: var(--diagram-bg);
+  }
+
+  .heti table,
+  .heti th,
+  .heti td {
+    border-color: var(--border-color);
+  }
+
+  .heti p > code,
+  .heti li > code {
+    background-color: var(--code-bg);
+    color: var(--text-color);
+  }
+
+  .heti mark {
+    background-color: rgba(77, 74, 0, 0.88);
+  }
+
+  .heti sup:target,
+  .heti sup a:target,
+  .heti .heti-fn li:target {
+    background-color: #3a6188;
+  }
+
+  .heti u[title] {
+    border-block-end-color: rgba(255, 255, 255, 0.54);
+  }
+
+  .heti .heti-fn {
+    border-block-start-color: var(--border-color);
+  }
+}
+
+/* ==================== Split-mode chrome ====================
+ * Toggled by MPreviewView.setSplitChrome via JS classList. When the host
+ * pane is part of MiaoYan's side-by-side editor view, the editor's macOS
+ * NSScrollView (left pane) is the single visible scroll indicator and
+ * the preview's WebKit-rendered scrollbar (right pane) becomes redundant.
+ * Hiding it removes the simultaneous-scrollbars flash without losing the
+ * ability to scroll: wheel/trackpad still work, and the bidirectional
+ * sync engine pushes any preview-side scroll back to the editor's
+ * scrollbar so the user keeps a position indicator.
+ *
+ * In single-preview mode (Cmd+3) and Magic PPT mode this class is not
+ * applied, so the standalone pane retains its native scrollbar.
+ */
+body.miaoyan-split-mode::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+body.miaoyan-split-mode {
+  scrollbar-width: none;
+}

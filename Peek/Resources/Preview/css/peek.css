@@ -1,0 +1,9 @@
+/* 暖纸色在外部资源完成前也适用；原生窗口底色由 App 层同步。 */
+:root { color-scheme: light dark; --code-text-font: "SF Mono", Menlo, monospace; }
+html, body { background: #FDFCF9; }
+@media (prefers-color-scheme: dark) { html, body { background: #1E1D1B; } }
+#write { padding-top: 20px; }
+pre.plain-text { background: transparent; font-family: var(--code-text-font); white-space: pre-wrap; tab-size: 4; }
+.mermaid-diagram { text-align: center; margin: 1.5em 0; padding: 16px; background: var(--diagram-bg); border-radius: 8px; }
+.mermaid-diagram svg { max-width: 100%; height: auto; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }

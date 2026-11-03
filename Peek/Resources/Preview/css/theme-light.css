@@ -1,0 +1,42 @@
+/**
+ * Light Theme Variables
+ */
+
+:root {
+  /* Brand Colors */
+  --primary-color: #1C5D33;
+  --primary-light: rgba(28, 93, 51, 0.12);
+
+  /* Base Colors */
+  --bg-color: #FDFCF9;
+  --text-color: #262626;
+  --text-secondary: #6B6A64;
+  --hljs-base: #B89D4B;
+  --hljs-comment: #7A7872;
+  --hljs-keyword: #8E76C8;
+  --link-color: #0C6ADA;
+  --border-color: #E8E6DC;
+  --quote-bar: #DDD9CD;
+  --code-bg: #F5F4ED;
+  --diagram-bg: #F5F4ED;
+
+  /* Syntax Highlight - Light */
+
+  /* Mermaid Diagram */
+  --mermaid-node-bg: #ffffff;
+  --mermaid-text-color: #333333;
+  --mermaid-border-color: var(--border-color);
+  --mermaid-line-color: var(--primary-color);
+  --mermaid-edge-label-bg: transparent;
+
+  /* Fonts */
+  --text-font: -apple-system, BlinkMacSystemFont, Helvetica Neue, PingFang SC, Hiragino Sans GB, Microsoft YaHei UI, Microsoft YaHei, Arial, sans-serif;
+
+  /* Spacing */
+  --border-radius: 6px;
+  --border-radius-sm: 4px;
+  --border-radius-lg: 8px;
+
+  /* Diagram */
+  --markmap-height: 450px;
+}

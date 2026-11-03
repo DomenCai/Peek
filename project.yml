@@ -19,6 +19,11 @@ targets:
     platform: macOS
     sources:
       - path: Peek
+        excludes:
+          - Resources
+      - path: Peek/Resources
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: cmark-gfm
         product: CMarkGFM

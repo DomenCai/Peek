@@ -1,0 +1,38 @@
+/* 改编自 Kami long-doc（MIT）：页边距由 NSPrintInfo 指定，页码由 PDFKit 叠印。 */
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.woff2") format("woff2"); font-weight: 400; }
+:root {
+  color-scheme: light;
+  --bg-color: #f5f4ed; --text-color: #141413; --text-secondary: #6b6a64;
+  --code-bg: #faf9f5; --border-color: #e8e6dc; --link-color: #1B365D;
+  --text-font: "Songti SC", "STSong", Charter, Georgia, serif;
+  --code-text-font: "JetBrains Mono", "SF Mono", Menlo, "Songti SC", monospace;
+}
+html, body { background: #f5f4ed !important; color: #141413; -webkit-print-color-adjust: exact; }
+html { font-size: 10.5pt; }
+body, .heti { font-family: var(--text-font); line-height: 1.55; letter-spacing: .3pt; widows: 3; orphans: 3; }
+#write { padding: 0; overflow: visible; }
+.heti h1 { font-size: 22pt; line-height: 1.2; margin: 0 0 10pt; }
+.heti h2 { font-size: 16pt; line-height: 1.25; margin: 24pt 0 8pt; }
+.heti h3 { font-size: 13pt; line-height: 1.3; margin: 18pt 0 6pt; color: #3d3d3a; }
+.heti h1, .heti h2, .heti h3, .heti h4 { font-weight: 600; break-after: avoid; }
+.heti p { margin: 0 0 10pt; line-height: 1.55; widows: 3; orphans: 3; }
+.heti ul, .heti ol { margin: 6pt 0 10pt; padding-left: 20pt; line-height: 1.55; }
+.heti li::marker { color: #1B365D; }
+.heti blockquote { margin: 12pt 16pt; padding: 4pt 12pt; color: #504e49; break-inside: avoid; }
+.heti code { font-family: var(--code-text-font); font-size: 9pt; background: #faf9f5; color: #3d3d3a; }
+.heti pre { font-family: var(--code-text-font); font-size: 9pt; line-height: 1.5; background: #faf9f5;
+  border-radius: 4pt; padding: 10pt 14pt; margin: 10pt 0; white-space: pre-wrap; break-inside: auto; }
+.heti pre code { font-size: inherit; }
+.heti table { width: 100%; border: 0; border-collapse: collapse; font-size: 9.5pt; margin: 12pt 0; }
+.heti th { text-align: left; font-weight: 600; color: #3d3d3a; padding: 6pt 8pt;
+  border: 0; border-bottom: .6pt solid #e8e6dc; background: transparent; }
+.heti td { padding: 5pt 8pt; border: 0; border-bottom: .25pt solid #e8e6dc; vertical-align: top; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+.heti .table-scroll, .katex-display { overflow: visible; }
+.heti .markdown-alert { background: #faf9f5; padding: 10pt 14pt; border-radius: 3pt; margin: 12pt 0; break-inside: avoid; }
+.mermaid-diagram { background: #faf9f5; break-inside: avoid; }
+.mermaid-diagram svg { max-height: 200mm; }
+img { max-height: 220mm; object-fit: contain; break-inside: avoid; }
+a { color: #1B365D; }
+@page { size: A4; }
