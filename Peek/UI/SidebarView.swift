@@ -60,7 +60,7 @@ private struct NodeRow: View {
                 Spacer(minLength: 0)
             }
             .padding(.leading, CGFloat(depth) * 12 + 6)
-            .padding(.vertical, 4)
+            .padding(.vertical, 5.5)
             .padding(.trailing, 6)
             .background(selected ? Theme.brand.opacity(0.15) : .clear, in: .rect(cornerRadius: 6))
             .contentShape(Rectangle())
