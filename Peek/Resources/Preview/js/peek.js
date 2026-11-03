@@ -28,8 +28,9 @@ async function renderDiagrams() {
     const {element, source} = diagrams[index];
     const {svg} = await mermaid.render(`peek-diagram-${index}`, source);
     // Mermaid strict 模式已用 DOMPurify 清理 SVG，不接收文档原始 HTML。
-    const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml');
-    element.replaceChildren(document.importNode(parsed.documentElement, true));
+    // 按 HTML 解析：标签含 <br/> 时 Mermaid 输出不闭合的 <br>，按 XML 严格解析会报错截断。
+    const parsed = new DOMParser().parseFromString(svg, 'text/html');
+    element.replaceChildren(document.importNode(parsed.querySelector('svg'), true));
   }
 }
 
