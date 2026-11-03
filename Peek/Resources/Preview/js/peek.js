@@ -81,6 +81,16 @@ window.peekReady = (async () => {
     if (codeWrap) keepWords(document.querySelector('pre.code-file code'));
     return true;
   }
+  // 按 GitHub 规则给标题生成锚点 id，让 [跳转](#标题) 有目标；重名依次加 -1、-2。
+  const slugs = new Map();
+  for (const heading of document.querySelectorAll('#write :is(h1, h2, h3, h4, h5, h6):not([id])')) {
+    const base = heading.textContent.trim().toLowerCase()
+      .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '').replace(/ /g, '-');
+    if (!base) continue;
+    const count = slugs.get(base) ?? 0;
+    slugs.set(base, count + 1);
+    heading.id = count ? `${base}-${count}` : base;
+  }
   for (const quote of document.querySelectorAll('blockquote')) {
     const paragraph = quote.firstElementChild;
     const first = paragraph?.firstChild;

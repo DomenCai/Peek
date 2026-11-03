@@ -125,7 +125,9 @@ final class Workspace {
         isExporting = true
         defer { isExporting = false }
         do {
-            pdfPreview = try await PDFExporter().export(text: text, file: currentFile, root: root)
+            let document = try await PDFExporter().export(text: text, file: currentFile, root: root)
+            // 导出期间切换了文件就丢弃结果，否则旧内容会配上新文件名。
+            if self.currentFile == currentFile { pdfPreview = document }
         } catch { errorMessage = "PDF 导出失败：\(error.localizedDescription)" }
     }
 

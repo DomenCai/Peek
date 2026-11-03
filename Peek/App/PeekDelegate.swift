@@ -13,6 +13,7 @@ final class PeekDelegate: NSObject, NSApplicationDelegate {
     private struct Entry {
         let workspace: Workspace
         weak var window: NSWindow?
+        let closeGuard: CloseGuard
     }
 
     override init() {
@@ -48,7 +49,9 @@ final class PeekDelegate: NSObject, NSApplicationDelegate {
                 ? NSColor(red: 32/255, green: 32/255, blue: 32/255, alpha: 1)
                 : NSColor(red: 253/255, green: 252/255, blue: 249/255, alpha: 1)
         }
-        windows[ObjectIdentifier(window)] = Entry(workspace: workspace, window: window)
+        let closeGuard = window.delegate as? CloseGuard ?? CloseGuard(workspace: workspace, original: window.delegate)
+        window.delegate = closeGuard
+        windows[ObjectIdentifier(window)] = Entry(workspace: workspace, window: window, closeGuard: closeGuard)
         workspace.openOutsideRoot = { [weak self] in self?.route($0) }
         if let root = workspace.root { opening.remove(root) }
         // 启动时 Finder 送来的文件先排队，等首个（空）窗口注册后再路由，正好填进它；
@@ -114,5 +117,27 @@ final class PeekDelegate: NSObject, NSApplicationDelegate {
         guard let window = notification.object as? NSWindow,
               let entry = windows.removeValue(forKey: ObjectIdentifier(window)) else { return }
         entry.workspace.close()
+    }
+}
+
+/// SwiftUI 没有关窗前的拦截点，willClose 时已无法取消；代理窗口原 delegate，只插入 windowShouldClose，
+/// 保存失败（连恢复副本也写不了）时不让窗口关掉，其余消息原样转给 SwiftUI。
+private final class CloseGuard: NSObject, NSWindowDelegate {
+    let workspace: Workspace
+    weak var original: NSWindowDelegate?
+
+    init(workspace: Workspace, original: NSWindowDelegate?) {
+        self.workspace = workspace
+        self.original = original
+    }
+
+    override func responds(to aSelector: Selector!) -> Bool {
+        super.responds(to: aSelector) || original?.responds(to: aSelector) == true
+    }
+
+    override func forwardingTarget(for aSelector: Selector!) -> Any? { original }
+
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        workspace.saveForClosing() && original?.windowShouldClose?(sender) != false
     }
 }

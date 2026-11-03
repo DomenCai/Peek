@@ -103,6 +103,18 @@ final class PDFExporter: NSObject, WKNavigationDelegate {
         }
         context.closePDF()
         guard let result = PDFDocument(data: data as Data) else { throw CocoaError(.fileReadCorruptFile) }
+        // 重绘只带走页面内容，链接注释要搬过来；页内跳转的目标页换成新文档里对应的页。
+        for index in 0..<source.pageCount {
+            guard let from = source.page(at: index), let to = result.page(at: index) else { throw CocoaError(.fileReadCorruptFile) }
+            for annotation in from.annotations {
+                if let destination = annotation.destination, let page = destination.page,
+                   let target = result.page(at: source.index(for: page)) {
+                    annotation.destination = PDFDestination(page: target, at: destination.point)
+                }
+                from.removeAnnotation(annotation)
+                to.addAnnotation(annotation)
+            }
+        }
         return result
     }
 

@@ -16,6 +16,7 @@ final class PreviewController {
     @ObservationIgnored private let navigation = PreviewNavigation()
     @ObservationIgnored private var rendering: Task<Void, Never>?
     @ObservationIgnored private var file: URL?
+    @ObservationIgnored private var position: Double = 0
 
     init() {
         var configuration = WebPage.Configuration()
@@ -29,20 +30,25 @@ final class PreviewController {
 
     func show(text: String, fileURL: URL) {
         rendering?.cancel()
-        let preserve = file == fileURL && isReady
+        // 换文件从顶部开始；同一文件重新渲染时沿用滚动位置。
+        if file != fileURL {
+            position = 0
+            isReady = false
+        }
         file = fileURL
         navigation.currentFile = fileURL
-        isReady = false
         rendering = Task { [weak self] in
             guard let self else { return }
             do {
                 let html = try await MarkdownRenderer.shared.document(text: text, fileURL: fileURL)
                 try Task.checkCancellation()
-                let position: Double
-                if preserve {
-                    position = try await page.callJavaScript("return window.scrollY") as? Double ?? 0
-                } else { position = 0 }
-                try Task.checkCancellation()
+                // 页面还是上次完整渲染的结果时才读滚动位置；上次渲染已开始加载却被打断时，沿用它读到的位置。
+                if isReady {
+                    let scrollY = try await page.callJavaScript("return window.scrollY") as? Double ?? 0
+                    try Task.checkCancellation()
+                    position = scrollY
+                }
+                isReady = false
                 for try await _ in page.load(html: html, baseURL: LocalResources.documentURL(fileURL)) {
                     try Task.checkCancellation()
                 }
